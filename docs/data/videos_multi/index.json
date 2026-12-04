@@ -1,13 +1,13 @@
 {
   "version": "swifttec-forecast-video-v3-multiregion",
-  "updated_utc": "2026-12-04T00:18:11.590Z",
+  "updated_utc": "2026-12-04T14:10:07.115Z",
   "schedule_jst": [
     "09:00",
     "14:00"
   ],
   "keep_days_jst": 1,
   "current_jst_day": "2026-12-04",
-  "current_run_slot_jst": "0900",
+  "current_run_slot_jst": "2310",
   "visual": {
     "viewport": {
       "width": 1700,
@@ -154,7 +154,7 @@
       "movie": "l1",
       "metric": "GNSS L1 ionospheric error",
       "map_mode": "gps",
-      "file": "data/videos_multi/archive/2026-12-04/0900/noaa_east_asia_l1_error.mp4",
+      "file": "data/videos_multi/archive/2026-12-04/2259/noaa_east_asia_l1_error.mp4",
       "latest": "data/videos_multi/latest/noaa_east_asia_l1_error.mp4",
       "frames": 241,
       "slider_min": 0,
@@ -175,7 +175,7 @@
       ],
       "gps_only_for_vertical_error": false,
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 790214
+      "bytes": 947089
     },
     {
       "source": "noaa",
@@ -202,7 +202,7 @@
       "movie": "vertical",
       "metric": "GPS VDOP × L1 vertical error",
       "map_mode": "vdoptec",
-      "file": "data/videos_multi/archive/2026-12-04/0900/noaa_east_asia_vertical_error.mp4",
+      "file": "data/videos_multi/archive/2026-12-04/2259/noaa_east_asia_vertical_error.mp4",
       "latest": "data/videos_multi/latest/noaa_east_asia_vertical_error.mp4",
       "frames": 361,
       "slider_min": 0,
@@ -223,7 +223,7 @@
       ],
       "gps_only_for_vertical_error": true,
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 2985160
+      "bytes": 3456673
     },
     {
       "source": "noaa",
@@ -250,7 +250,7 @@
       "movie": "l1",
       "metric": "GNSS L1 ionospheric error",
       "map_mode": "gps",
-      "file": "data/videos_multi/archive/2026-12-04/0900/noaa_philippines_l1_error.mp4",
+      "file": "data/videos_multi/archive/2026-12-04/2259/noaa_philippines_l1_error.mp4",
       "latest": "data/videos_multi/latest/noaa_philippines_l1_error.mp4",
       "frames": 241,
       "slider_min": 0,
@@ -271,7 +271,7 @@
       ],
       "gps_only_for_vertical_error": false,
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 897715
+      "bytes": 1066818
     },
     {
       "source": "noaa",
@@ -298,7 +298,7 @@
       "movie": "vertical",
       "metric": "GPS VDOP × L1 vertical error",
       "map_mode": "vdoptec",
-      "file": "data/videos_multi/archive/2026-12-04/0900/noaa_philippines_vertical_error.mp4",
+      "file": "data/videos_multi/archive/2026-12-04/2259/noaa_philippines_vertical_error.mp4",
       "latest": "data/videos_multi/latest/noaa_philippines_vertical_error.mp4",
       "frames": 361,
       "slider_min": 0,
@@ -319,7 +319,7 @@
       ],
       "gps_only_for_vertical_error": true,
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 2867450
+      "bytes": 3264482
     },
     {
       "source": "isee",
@@ -346,7 +346,7 @@
       "movie": "l1",
       "metric": "GNSS L1 ionospheric error",
       "map_mode": "gps",
-      "file": "data/videos_multi/archive/2026-12-04/0900/isee_japan_close_l1_error.mp4",
+      "file": "data/videos_multi/archive/2026-12-04/2259/isee_japan_close_l1_error.mp4",
       "latest": "data/videos_multi/latest/isee_japan_close_l1_error.mp4",
       "frames": 193,
       "slider_min": 0,
@@ -367,7 +367,7 @@
       ],
       "gps_only_for_vertical_error": false,
       "status": "ISEE Japan time-of-day mean forecast complete. Showing high-resolution VTEC [TECU] for Japan.",
-      "bytes": 310637
+      "bytes": 305097
     },
     {
       "source": "isee",
@@ -394,7 +394,7 @@
       "movie": "vertical",
       "metric": "GPS VDOP × L1 vertical error",
       "map_mode": "vdoptec",
-      "file": "data/videos_multi/archive/2026-12-04/0900/isee_japan_close_vertical_error.mp4",
+      "file": "data/videos_multi/archive/2026-12-04/2259/isee_japan_close_vertical_error.mp4",
       "latest": "data/videos_multi/latest/isee_japan_close_vertical_error.mp4",
       "frames": 577,
       "slider_min": 0,
@@ -415,7 +415,7 @@
       ],
       "gps_only_for_vertical_error": true,
       "status": "ISEE Japan time-of-day mean forecast complete. Showing high-resolution VTEC [TECU] for Japan.",
-      "bytes": 1242193
+      "bytes": 1188624
     }
   ],
   "archive_runs_today": [
@@ -429,6 +429,18 @@
         "data/videos/archive/2026-12-04/0900/noaa_east_asia_vertical_error.mp4",
         "data/videos/archive/2026-12-04/0900/noaa_philippines_l1_error.mp4",
         "data/videos/archive/2026-12-04/0900/noaa_philippines_vertical_error.mp4"
+      ]
+    },
+    {
+      "day_jst": "2026-12-04",
+      "slot_jst": "2259",
+      "files": [
+        "data/videos/archive/2026-12-04/2259/isee_japan_close_l1_error.mp4",
+        "data/videos/archive/2026-12-04/2259/isee_japan_close_vertical_error.mp4",
+        "data/videos/archive/2026-12-04/2259/noaa_east_asia_l1_error.mp4",
+        "data/videos/archive/2026-12-04/2259/noaa_east_asia_vertical_error.mp4",
+        "data/videos/archive/2026-12-04/2259/noaa_philippines_l1_error.mp4",
+        "data/videos/archive/2026-12-04/2259/noaa_philippines_vertical_error.mp4"
       ]
     }
   ]
