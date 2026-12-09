@@ -1964,6 +1964,8 @@
   let swiftContoursEnabled = true;
   // SWIFT-CONTOUR-VIDEO-FIX-V2
   const swiftContourVideo = window.__swiftContourVideoMode === true;
+  // SWIFT-REGIONAL-VIDEO-V3
+  let swiftContourVideoIntervalM = 2;
   let swiftContourResult = null;
   function swiftContourReport(status, extra = {}) {
     swiftContourResult = {status, index: currentStepIndex, mode: swiftContourGetMode(),
@@ -1971,16 +1973,19 @@
     return swiftContourResult;
   }
   // Expose a narrow, read/refresh-only interface for the headless renderer.
-  window.swiftContourCaptureFrame = function(index, mode) {
+  window.swiftContourCaptureFrame = function(index, mode, intervalM = 2, force = false) {
     if (!swiftContourVideo) throw new Error('Contour capture requires video mode');
+    if (intervalM !== 1 && intervalM !== 2) throw new Error(`Unsupported video interval: ${intervalM}`);
+    swiftContourVideoIntervalM = intervalM;
+    const expectedStep = mode === 'tec' ? 5 : intervalM;
     if (currentStepIndex !== index || swiftContourGetMode() !== mode) {
       throw new Error(`Contour frame mismatch: expected ${index}/${mode}, got ${currentStepIndex}/${swiftContourGetMode()}`);
     }
-    if (!swiftContourResult || swiftContourResult.index !== index || swiftContourResult.mode !== mode) {
+    if (force || !swiftContourResult || swiftContourResult.index !== index || swiftContourResult.mode !== mode || swiftContourResult.step !== expectedStep) {
       swiftContourResult = null;
       drawTecOverlay();
     }
-    if (!swiftContourResult || swiftContourResult.index !== index || swiftContourResult.mode !== mode ||
+    if (!swiftContourResult || swiftContourResult.index !== index || swiftContourResult.mode !== mode || swiftContourResult.step !== expectedStep ||
         ['disabled', 'not-ready'].includes(swiftContourResult.status)) {
       throw new Error('Contour render did not finish for requested frame');
     }
@@ -2115,7 +2120,7 @@
   function drawSwiftContours(frame,cfg) {
     swiftContourReport('not-ready');
     if (!swiftContourSetup()) { if(swiftContourStatus) swiftContourStatus.textContent=''; return swiftContourReport('disabled'); }
-    const mode=swiftContourGetMode(), step=swiftContourVideo?(mode==='tec'?5:2):swiftContourIntervals[mode], unit=mode==='tec'?'TECU':'m';
+    const mode=swiftContourGetMode(), step=swiftContourVideo?(mode==='tec'?5:swiftContourVideoIntervalM):swiftContourIntervals[mode], unit=mode==='tec'?'TECU':'m';
     const w=tecCanvas.width,h=tecCanvas.height;
     if(w<1||h<1) return;
     const lat=gGrid.latArr,lon=gGrid.lonArr;

@@ -3,8 +3,8 @@
  * SWIFT-TEC legacy forecast video renderer.
  *
  * Produces:
- *   NOAA Global: L1 + VDOP×L1 vertical error
- *   ISEE Japan: L1 + VDOP×L1 vertical error
+ *   NOAA Global: L1 + HDOP×L1 horizontal + VDOP×L1 vertical error
+ *   ISEE Japan: L1 + HDOP×L1 horizontal + VDOP×L1 vertical error
  *   NOAA Japan: L1 + HDOP×L1 horizontal error + VDOP×L1 vertical error
  *   docs/data/videos_legacy/index.json
  *
@@ -89,8 +89,8 @@ const MOVIE_TYPES = [
     label: "GPS HDOP × L1 horizontal error",
     suffix: "horizontal_error",
     needsGpsDop: true,
-    // Add horizontal error only to the NOAA Japan target.
-    onlyTargets: ["noaa_japan"],
+    // Horizontal error is generated for all three targets.
+    onlyTargets: ["noaa_global", "isee_japan", "noaa_japan"],
   },
   {
     key: "vertical",
@@ -642,6 +642,7 @@ async function renderOneTarget(browser, target, archiveDayDir, password) {
 
   try {
     // SWIFT-CONTOUR-VIDEO-FIX-V2
+    // SWIFT-REGIONAL-VIDEO-V3
     await page.addInitScript(() => { window.__swiftContourVideoMode = true; });
     await page.goto(BASE_URL, {
       waitUntil: "domcontentloaded",
@@ -688,6 +689,7 @@ async function renderOneTarget(browser, target, archiveDayDir, password) {
         path.join(os.tmpdir(), `swifttec-${target.key}-${movieType.key}-`)
       );
 
+      const contourIntervalM = target.key === "noaa_global" ? 2 : 1;
       let frameNo = 0;
       let contourFrames = 0, truncatedContourFrames = 0;
       for (const idx of indices) {
@@ -698,11 +700,11 @@ async function renderOneTarget(browser, target, archiveDayDir, password) {
           `${String(frameNo).padStart(5, "0")}.png`
         );
 
-        const contourState = await page.evaluate(async ({idx, mode}) => {
+        const contourState = await page.evaluate(async ({idx, mode, intervalM, force}) => {
           await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           if (typeof window.swiftContourCaptureFrame !== "function") throw new Error("Contour capture API missing");
-          return window.swiftContourCaptureFrame(idx, mode);
-        }, {idx, mode: movieType.mapMode});
+          return window.swiftContourCaptureFrame(idx, mode, intervalM, force);
+        }, {idx, mode: movieType.mapMode, intervalM: contourIntervalM, force: frameNo === 0});
         if (contourState.segments > 0) contourFrames++;
         if (contourState.truncated) truncatedContourFrames++;
         if (frameNo === 0 || frameNo % 60 === 0) console.log("[contours]", JSON.stringify(contourState));
@@ -736,6 +738,9 @@ async function renderOneTarget(browser, target, archiveDayDir, password) {
         file: path.relative(DOCS, archiveOutput).replaceAll("\\", "/"),
         latest: path.relative(DOCS, latestOutput).replaceAll("\\", "/"),
         frames: indices.length,
+        contour_interval_m: contourIntervalM,
+        contour_frames_with_lines: contourFrames,
+        contour_capped_frames: truncatedContourFrames,
         slider_min: bounds.min,
         slider_max: bounds.max,
         heatmap_alpha: HEATMAP_STYLE.alpha,
@@ -774,8 +779,10 @@ function buildIndex(results) {
     .map(day => ({
       day_utc: day,
       noaa_l1_error: fileFor(day, "noaa", "l1_error"),
+      noaa_horizontal_error: fileFor(day, "noaa", "horizontal_error"),
       noaa_vertical_error: fileFor(day, "noaa", "vertical_error"),
       isee_l1_error: fileFor(day, "isee", "l1_error"),
+      isee_horizontal_error: fileFor(day, "isee", "horizontal_error"),
       isee_vertical_error: fileFor(day, "isee", "vertical_error"),
       noaa_japan_l1_error: fileFor(day, "noaa_japan", "l1_error"),
       noaa_japan_horizontal_error: fileFor(day, "noaa_japan", "horizontal_error"),
@@ -804,8 +811,10 @@ function buildIndex(results) {
     },
     latest: {
       noaa_l1_error: "data/videos_legacy/latest/noaa_l1_error.mp4",
+      noaa_horizontal_error: "data/videos_legacy/latest/noaa_horizontal_error.mp4",
       noaa_vertical_error: "data/videos_legacy/latest/noaa_vertical_error.mp4",
       isee_l1_error: "data/videos_legacy/latest/isee_l1_error.mp4",
+      isee_horizontal_error: "data/videos_legacy/latest/isee_horizontal_error.mp4",
       isee_vertical_error: "data/videos_legacy/latest/isee_vertical_error.mp4",
       noaa_japan_l1_error: "data/videos_legacy/latest/noaa_japan_l1_error.mp4",
       noaa_japan_horizontal_error: "data/videos_legacy/latest/noaa_japan_horizontal_error.mp4",

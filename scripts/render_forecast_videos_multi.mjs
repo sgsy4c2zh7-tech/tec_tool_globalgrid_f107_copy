@@ -5,10 +5,12 @@
  * Runs at 09:00 and 14:00 JST.
  * Retention: one JST calendar day. Both runs are kept.
  *
- * Generates exactly six videos per run:
+ * Generates 13 videos per run:
  *   - NOAA East Asia: L1 + GPS VDOP×L1
- *   - ISEE Japan Close: L1 + GPS VDOP×L1
+ *   - ISEE Japan Close: L1 + GPS HDOP×L1 + GPS VDOP×L1
  *   - NOAA Philippines: L1 + GPS VDOP×L1
+ *   - NOAA Thailand: L1 + GPS HDOP×L1 + GPS VDOP×L1
+ *   - NOAA Taiwan / Okinawa: L1 + GPS HDOP×L1 + GPS VDOP×L1
  */
 
 import fs from "node:fs";
@@ -77,6 +79,32 @@ const VIDEO_VIEWS = [
     thresholds: [5, 10, 20, 30],
   },
 
+  // NOAA Thailand / mainland Southeast Asia
+  {
+    key: "thailand",
+    sources: ["noaa"],
+    label: "Thailand / Mainland Southeast Asia",
+    camera: {
+      type: "fitBounds",
+      bounds: [[5.3, 96.0], [21.0, 106.5]],
+      padding: [18, 18],
+    },
+    thresholds: [5, 10, 20, 30],
+  },
+
+  // NOAA Taiwan / Okinawa and the Ryukyu Islands
+  {
+    key: "taiwan_okinawa",
+    sources: ["noaa"],
+    label: "Taiwan / Okinawa",
+    camera: {
+      type: "fitBounds",
+      bounds: [[21.0, 118.5], [28.8, 129.8]],
+      padding: [18, 18],
+    },
+    thresholds: [5, 10, 20, 30],
+  },
+
   // NOAA Philippines / South China Sea
   {
     key: "philippines",
@@ -99,6 +127,14 @@ const MOVIE_TYPES = [
     label: "GNSS L1 ionospheric error",
     suffix: "l1_error",
     needsGpsDop: false,
+  },
+  {
+    key: "horizontal",
+    mapMode: "hdoptec",
+    label: "GPS HDOP × L1 horizontal error",
+    suffix: "horizontal_error",
+    needsGpsDop: true,
+    onlyViews: ["japan_close", "thailand", "taiwan_okinawa"],
   },
   {
     key: "vertical",
@@ -459,7 +495,7 @@ async function applyRequestedVisualStyle(page, movieType, view) {
         localStorage.getItem("swiftUnifiedHeatmapScaleV74") || "{}"
       );
 
-      const group = mapMode === "vdoptec" ? "doptec" : "gps";
+      const group = ["hdoptec", "vdoptec"].includes(mapMode) ? "doptec" : "gps";
       store[group] = {
         limits: [...limits],
         colors: [...style.colors],
@@ -484,7 +520,7 @@ async function applyRequestedVisualStyle(page, movieType, view) {
     if (legacyRev) legacyRev.checked = false;
 
     const groupSel = document.getElementById("swiftUnifiedGroupV74");
-    if (groupSel) groupSel.value = mapMode === "vdoptec" ? "doptec" : "gps";
+    if (groupSel) groupSel.value = ["hdoptec", "vdoptec"].includes(mapMode) ? "doptec" : "gps";
 
     for (let i = 0; i < 4; i++) {
       const c = document.getElementById(`swiftUnifiedColor${i + 1}V74`);
@@ -658,6 +694,8 @@ async function renderOneSource(browser, source, archiveDayDir, password) {
 
   try {
     // SWIFT-CONTOUR-VIDEO-FIX-V2
+    // SWIFT-REGIONAL-VIDEO-V3
+    // SWIFT-REGIONAL-VIDEO-V4
     await page.addInitScript(() => { window.__swiftContourVideoMode = true; });
     await page.goto(BASE_URL, {
       waitUntil: "domcontentloaded",
@@ -690,6 +728,7 @@ async function renderOneSource(browser, source, archiveDayDir, password) {
       }
 
       for (const movieType of MOVIE_TYPES) {
+        if (movieType.onlyViews && !movieType.onlyViews.includes(view.key)) continue;
         console.log(`${source}/${view.key}/${movieType.key}: prepare`);
 
         await applyRequestedVisualStyle(page, movieType, view);
@@ -722,6 +761,7 @@ async function renderOneSource(browser, source, archiveDayDir, password) {
           `${indices.length} frames`
         );
 
+        const contourIntervalM = ["japan_close", "thailand", "taiwan_okinawa"].includes(view.key) ? 1 : 2;
         let frameNo = 0;
         let contourFrames = 0, truncatedContourFrames = 0;
         for (const idx of indices) {
@@ -732,11 +772,11 @@ async function renderOneSource(browser, source, archiveDayDir, password) {
             `${String(frameNo).padStart(5, "0")}.png`
           );
 
-          const contourState = await page.evaluate(async ({idx, mode}) => {
+          const contourState = await page.evaluate(async ({idx, mode, intervalM, force}) => {
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             if (typeof window.swiftContourCaptureFrame !== "function") throw new Error("Contour capture API missing");
-            return window.swiftContourCaptureFrame(idx, mode);
-          }, {idx, mode: movieType.mapMode});
+            return window.swiftContourCaptureFrame(idx, mode, intervalM, force);
+          }, {idx, mode: movieType.mapMode, intervalM: contourIntervalM, force: frameNo === 0});
           if (contourState.segments > 0) contourFrames++;
           if (contourState.truncated) truncatedContourFrames++;
           if (frameNo === 0 || frameNo % 60 === 0) console.log("[contours]", JSON.stringify(contourState));
@@ -772,6 +812,9 @@ async function renderOneSource(browser, source, archiveDayDir, password) {
           file: path.relative(DOCS, archiveOutput).replaceAll("\\", "/"),
           latest: path.relative(DOCS, latestOutput).replaceAll("\\", "/"),
           frames: indices.length,
+          contour_interval_m: contourIntervalM,
+          contour_frames_with_lines: contourFrames,
+          contour_capped_frames: truncatedContourFrames,
           slider_min: bounds.min,
           slider_max: bounds.max,
           heatmap_alpha: HEATMAP_STYLE.alpha,
@@ -779,6 +822,7 @@ async function renderOneSource(browser, source, archiveDayDir, password) {
           thresholds_m: [...view.thresholds],
           colors: HEATMAP_STYLE.colors,
           gps_only_for_vertical_error: movieType.key === "vertical",
+          gps_only_for_dop_error: movieType.needsGpsDop,
           status: forecastState.status || "",
           bytes: fs.statSync(archiveOutput).size,
         });
@@ -807,7 +851,7 @@ function buildIndex(results) {
         .filter(name => name.endsWith(".mp4"))
         .sort()
         .map(name =>
-          `data/videos/archive/${run.day}/${slot}/${name}`
+          `data/videos_multi/archive/${run.day}/${slot}/${name}`
         );
 
       archiveRunsToday.push({
@@ -822,11 +866,12 @@ function buildIndex(results) {
   for (const view of VIDEO_VIEWS) {
     for (const source of view.sources) {
       for (const movieType of MOVIE_TYPES) {
+        if (movieType.onlyViews && !movieType.onlyViews.includes(view.key)) continue;
         const fileName =
           `${source}_${view.key}_${movieType.suffix}.mp4`;
 
         latest[`${source}_${view.key}_${movieType.key}`] =
-          `data/videos/latest/${fileName}`;
+          `data/videos_multi/latest/${fileName}`;
       }
     }
   }
@@ -846,6 +891,8 @@ function buildIndex(results) {
       reverse: HEATMAP_STYLE.reverse,
       colors: HEATMAP_STYLE.colors,
       gps_constellation_only_for_vertical_error: true,
+      gps_constellation_only_for_dop_error: true,
+      horizontal_metric: "GPS HDOP × L1 horizontal error",
       vertical_metric: "GPS VDOP × L1 ionospheric error",
       views: VIDEO_VIEWS,
     },
