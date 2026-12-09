@@ -1,6 +1,6 @@
 {
   "version": "swifttec-forecast-video-legacy-v6-noaa-japan-same-zoom-south1",
-  "updated_utc": "2026-12-09T09:35:23.510Z",
+  "updated_utc": "2026-12-09T13:08:31.193Z",
   "keep_days": 2,
   "visual": {
     "viewport": {
@@ -81,8 +81,10 @@
   },
   "latest": {
     "noaa_l1_error": "data/videos_legacy/latest/noaa_l1_error.mp4",
+    "noaa_horizontal_error": "data/videos_legacy/latest/noaa_horizontal_error.mp4",
     "noaa_vertical_error": "data/videos_legacy/latest/noaa_vertical_error.mp4",
     "isee_l1_error": "data/videos_legacy/latest/isee_l1_error.mp4",
+    "isee_horizontal_error": "data/videos_legacy/latest/isee_horizontal_error.mp4",
     "isee_vertical_error": "data/videos_legacy/latest/isee_vertical_error.mp4",
     "noaa_japan_l1_error": "data/videos_legacy/latest/noaa_japan_l1_error.mp4",
     "noaa_japan_horizontal_error": "data/videos_legacy/latest/noaa_japan_horizontal_error.mp4",
@@ -100,6 +102,9 @@
       "file": "data/videos_legacy/archive/2026-12-09/noaa_l1_error.mp4",
       "latest": "data/videos_legacy/latest/noaa_l1_error.mp4",
       "frames": 241,
+      "contour_interval_m": 2,
+      "contour_frames_with_lines": 241,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 240,
       "heatmap_alpha": 0.4,
@@ -117,19 +122,22 @@
         "#ff0000"
       ],
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 3675814
+      "bytes": 3656396
     },
     {
       "target": "noaa_global",
       "source": "noaa",
       "camera": "global",
       "label": "NOAA / Global",
-      "movie": "vertical",
-      "metric": "GPS VDOP × L1 vertical error",
-      "map_mode": "vdoptec",
-      "file": "data/videos_legacy/archive/2026-12-09/noaa_vertical_error.mp4",
-      "latest": "data/videos_legacy/latest/noaa_vertical_error.mp4",
+      "movie": "horizontal",
+      "metric": "GPS HDOP × L1 horizontal error",
+      "map_mode": "hdoptec",
+      "file": "data/videos_legacy/archive/2026-12-09/noaa_horizontal_error.mp4",
+      "latest": "data/videos_legacy/latest/noaa_horizontal_error.mp4",
       "frames": 361,
+      "contour_interval_m": 2,
+      "contour_frames_with_lines": 361,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 720,
       "heatmap_alpha": 0.4,
@@ -147,7 +155,40 @@
         "#ff0000"
       ],
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 15192832
+      "bytes": 7652548
+    },
+    {
+      "target": "noaa_global",
+      "source": "noaa",
+      "camera": "global",
+      "label": "NOAA / Global",
+      "movie": "vertical",
+      "metric": "GPS VDOP × L1 vertical error",
+      "map_mode": "vdoptec",
+      "file": "data/videos_legacy/archive/2026-12-09/noaa_vertical_error.mp4",
+      "latest": "data/videos_legacy/latest/noaa_vertical_error.mp4",
+      "frames": 361,
+      "contour_interval_m": 2,
+      "contour_frames_with_lines": 361,
+      "contour_capped_frames": 0,
+      "slider_min": 0,
+      "slider_max": 720,
+      "heatmap_alpha": 0.4,
+      "palette": "classic",
+      "thresholds_m": [
+        5,
+        10,
+        20,
+        30
+      ],
+      "colors": [
+        "#0066ff",
+        "#00e5e5",
+        "#ff9f0a",
+        "#ff0000"
+      ],
+      "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
+      "bytes": 15126473
     },
     {
       "target": "isee_japan",
@@ -160,6 +201,9 @@
       "file": "data/videos_legacy/archive/2026-12-09/isee_l1_error.mp4",
       "latest": "data/videos_legacy/latest/isee_l1_error.mp4",
       "frames": 193,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 193,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 192,
       "heatmap_alpha": 0.4,
@@ -177,19 +221,22 @@
         "#ff0000"
       ],
       "status": "ISEE Japan time-of-day mean forecast complete. Showing high-resolution VTEC [TECU] for Japan.",
-      "bytes": 659420
+      "bytes": 1326975
     },
     {
       "target": "isee_japan",
       "source": "isee",
       "camera": "japan",
       "label": "ISEE Japan",
-      "movie": "vertical",
-      "metric": "GPS VDOP × L1 vertical error",
-      "map_mode": "vdoptec",
-      "file": "data/videos_legacy/archive/2026-12-09/isee_vertical_error.mp4",
-      "latest": "data/videos_legacy/latest/isee_vertical_error.mp4",
+      "movie": "horizontal",
+      "metric": "GPS HDOP × L1 horizontal error",
+      "map_mode": "hdoptec",
+      "file": "data/videos_legacy/archive/2026-12-09/isee_horizontal_error.mp4",
+      "latest": "data/videos_legacy/latest/isee_horizontal_error.mp4",
       "frames": 577,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 564,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 576,
       "heatmap_alpha": 0.4,
@@ -207,7 +254,40 @@
         "#ff0000"
       ],
       "status": "ISEE Japan time-of-day mean forecast complete. Showing high-resolution VTEC [TECU] for Japan.",
-      "bytes": 3236837
+      "bytes": 4208543
+    },
+    {
+      "target": "isee_japan",
+      "source": "isee",
+      "camera": "japan",
+      "label": "ISEE Japan",
+      "movie": "vertical",
+      "metric": "GPS VDOP × L1 vertical error",
+      "map_mode": "vdoptec",
+      "file": "data/videos_legacy/archive/2026-12-09/isee_vertical_error.mp4",
+      "latest": "data/videos_legacy/latest/isee_vertical_error.mp4",
+      "frames": 577,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 577,
+      "contour_capped_frames": 0,
+      "slider_min": 0,
+      "slider_max": 576,
+      "heatmap_alpha": 0.4,
+      "palette": "classic",
+      "thresholds_m": [
+        5,
+        10,
+        20,
+        30
+      ],
+      "colors": [
+        "#0066ff",
+        "#00e5e5",
+        "#ff9f0a",
+        "#ff0000"
+      ],
+      "status": "ISEE Japan time-of-day mean forecast complete. Showing high-resolution VTEC [TECU] for Japan.",
+      "bytes": 6471083
     },
     {
       "target": "noaa_japan",
@@ -220,6 +300,9 @@
       "file": "data/videos_legacy/archive/2026-12-09/noaa_japan_l1_error.mp4",
       "latest": "data/videos_legacy/latest/noaa_japan_l1_error.mp4",
       "frames": 241,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 241,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 240,
       "heatmap_alpha": 0.4,
@@ -237,7 +320,7 @@
         "#ff0000"
       ],
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 1705699
+      "bytes": 3223549
     },
     {
       "target": "noaa_japan",
@@ -250,6 +333,9 @@
       "file": "data/videos_legacy/archive/2026-12-09/noaa_japan_horizontal_error.mp4",
       "latest": "data/videos_legacy/latest/noaa_japan_horizontal_error.mp4",
       "frames": 361,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 361,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 720,
       "heatmap_alpha": 0.4,
@@ -267,7 +353,7 @@
         "#ff0000"
       ],
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 2894013
+      "bytes": 5690907
     },
     {
       "target": "noaa_japan",
@@ -280,6 +366,9 @@
       "file": "data/videos_legacy/archive/2026-12-09/noaa_japan_vertical_error.mp4",
       "latest": "data/videos_legacy/latest/noaa_japan_vertical_error.mp4",
       "frames": 361,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 361,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 720,
       "heatmap_alpha": 0.4,
@@ -297,15 +386,17 @@
         "#ff0000"
       ],
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 6139486
+      "bytes": 10124814
     }
   ],
   "archive": [
     {
       "day_utc": "2026-12-09",
       "noaa_l1_error": "data/videos_legacy/archive/2026-12-09/noaa_l1_error.mp4",
+      "noaa_horizontal_error": "data/videos_legacy/archive/2026-12-09/noaa_horizontal_error.mp4",
       "noaa_vertical_error": "data/videos_legacy/archive/2026-12-09/noaa_vertical_error.mp4",
       "isee_l1_error": "data/videos_legacy/archive/2026-12-09/isee_l1_error.mp4",
+      "isee_horizontal_error": "data/videos_legacy/archive/2026-12-09/isee_horizontal_error.mp4",
       "isee_vertical_error": "data/videos_legacy/archive/2026-12-09/isee_vertical_error.mp4",
       "noaa_japan_l1_error": "data/videos_legacy/archive/2026-12-09/noaa_japan_l1_error.mp4",
       "noaa_japan_horizontal_error": "data/videos_legacy/archive/2026-12-09/noaa_japan_horizontal_error.mp4",
@@ -314,8 +405,10 @@
     {
       "day_utc": "2026-12-08",
       "noaa_l1_error": "data/videos_legacy/archive/2026-12-08/noaa_l1_error.mp4",
+      "noaa_horizontal_error": null,
       "noaa_vertical_error": "data/videos_legacy/archive/2026-12-08/noaa_vertical_error.mp4",
       "isee_l1_error": "data/videos_legacy/archive/2026-12-08/isee_l1_error.mp4",
+      "isee_horizontal_error": null,
       "isee_vertical_error": "data/videos_legacy/archive/2026-12-08/isee_vertical_error.mp4",
       "noaa_japan_l1_error": "data/videos_legacy/archive/2026-12-08/noaa_japan_l1_error.mp4",
       "noaa_japan_horizontal_error": "data/videos_legacy/archive/2026-12-08/noaa_japan_horizontal_error.mp4",
