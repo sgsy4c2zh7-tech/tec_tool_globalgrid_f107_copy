@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const source=fs.readFileSync(path.join(__dirname,'swifttec_filled_contours_core.js'),'utf8');
+const sandbox={window:{}};
+vm.createContext(sandbox);
+vm.runInContext(source+'\nwindow._test={swiftBandDefinition,swiftBandIndex,swiftBandClipAbove,swiftBandTriangleLine,swiftBandCross};',sandbox);
+const t=sandbox.window._test;
+const same=(a,b)=>assert.deepEqual(JSON.parse(JSON.stringify(a)),b);
+let n=0;
+function test(name,f){f();n++;console.log('PASS',name);}
+const tri=[{x:0,y:0,v:0},{x:10,y:0,v:10},{x:0,y:10,v:0}];
+const base={limits:[2,5,10,20],colors:['#0066ff','#00e5e5','#ff9f0a','#ff0000'],unit:'m'};
+test('five bands for four boundaries',()=>{const b=t.swiftBandDefinition(base);same(b.colors,['#0066ff','#00e5e5','#ffdc00','#ff9f0a','#ff0000']);same(b.limits,[2,5,10,20]);});
+test('exact threshold ownership and saturation',()=>{same([0,1.999,2,4.999,5,9.999,10,19.999,20,100].map(v=>t.swiftBandIndex(base.limits,v)),[0,0,1,1,2,2,3,3,4,4]);});
+test('line and fill crossing share identical geometry',()=>{for(const level of [2,5,9]){const polygon=t.swiftBandClipAbove(tri,level),line=t.swiftBandTriangleLine(tri,level);same(line.map(p=>[p.x,p.y]),[[level,0],[level,10-level]]);for(const p of line)assert(polygon.some(q=>q.x===p.x&&q.y===p.y));}});
+test('adjacent triangle edge is order invariant',()=>{for(const level of [2,5,7]){const a=tri[0],b=tri[1];same(t.swiftBandCross(a,b,level),JSON.parse(JSON.stringify(t.swiftBandCross(b,a,level))));}});
+test('constant field and fully outside region',()=>{const constant=tri.map(p=>({...p,v:5}));assert.equal(t.swiftBandTriangleLine(constant,5),null);assert.equal(t.swiftBandClipAbove(constant,6).length,0);assert.equal(t.swiftBandClipAbove(constant,5).length,3);});
+test('invalid thresholds and palette rejected',()=>{assert.equal(t.swiftBandDefinition({...base,limits:[2,5,5,20]}),null);assert.equal(t.swiftBandDefinition({...base,colors:['bad',...base.colors.slice(1)]}),null);});
+test('custom palette retains all four chosen colors',()=>{const b=t.swiftBandDefinition({...base,colors:['#112233','#445566','#778899','#aabbcc']});same(b.colors,['#112233','#445566','#5e6f80','#778899','#aabbcc']);});
+console.log(`${n} contour geometry tests passed.`);
