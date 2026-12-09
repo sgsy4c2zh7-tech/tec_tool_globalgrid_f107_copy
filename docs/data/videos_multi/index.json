@@ -1,13 +1,13 @@
 {
   "version": "swifttec-forecast-video-v3-multiregion",
-  "updated_utc": "2026-12-09T10:18:50.766Z",
+  "updated_utc": "2026-12-09T22:50:08.967Z",
   "schedule_jst": [
     "09:00",
     "14:00"
   ],
   "keep_days_jst": 1,
-  "current_jst_day": "2026-12-09",
-  "current_run_slot_jst": "1918",
+  "current_jst_day": "2026-12-10",
+  "current_run_slot_jst": "0750",
   "visual": {
     "viewport": {
       "width": 1700,
@@ -23,6 +23,8 @@
       "#ff0000"
     ],
     "gps_constellation_only_for_vertical_error": true,
+    "gps_constellation_only_for_dop_error": true,
+    "horizontal_metric": "GPS HDOP × L1 horizontal error",
     "vertical_metric": "GPS VDOP × L1 ionospheric error",
     "views": [
       {
@@ -81,6 +83,66 @@
           "zoomDelta": 1
         },
         "thresholds": [
+          2,
+          5,
+          10,
+          20
+        ]
+      },
+      {
+        "key": "thailand",
+        "sources": [
+          "noaa"
+        ],
+        "label": "Thailand / Mainland Southeast Asia",
+        "camera": {
+          "type": "fitBounds",
+          "bounds": [
+            [
+              5.3,
+              96
+            ],
+            [
+              21,
+              106.5
+            ]
+          ],
+          "padding": [
+            18,
+            18
+          ]
+        },
+        "thresholds": [
+          5,
+          10,
+          20,
+          30
+        ]
+      },
+      {
+        "key": "taiwan_okinawa",
+        "sources": [
+          "noaa"
+        ],
+        "label": "Taiwan / Okinawa",
+        "camera": {
+          "type": "fitBounds",
+          "bounds": [
+            [
+              21,
+              118.5
+            ],
+            [
+              28.8,
+              129.8
+            ]
+          ],
+          "padding": [
+            18,
+            18
+          ]
+        },
+        "thresholds": [
           5,
           10,
           20,
@@ -121,12 +183,19 @@
     ]
   },
   "latest": {
-    "noaa_east_asia_l1": "data/videos/latest/noaa_east_asia_l1_error.mp4",
-    "noaa_east_asia_vertical": "data/videos/latest/noaa_east_asia_vertical_error.mp4",
-    "isee_japan_close_l1": "data/videos/latest/isee_japan_close_l1_error.mp4",
-    "isee_japan_close_vertical": "data/videos/latest/isee_japan_close_vertical_error.mp4",
-    "noaa_philippines_l1": "data/videos/latest/noaa_philippines_l1_error.mp4",
-    "noaa_philippines_vertical": "data/videos/latest/noaa_philippines_vertical_error.mp4"
+    "noaa_east_asia_l1": "data/videos_multi/latest/noaa_east_asia_l1_error.mp4",
+    "noaa_east_asia_vertical": "data/videos_multi/latest/noaa_east_asia_vertical_error.mp4",
+    "isee_japan_close_l1": "data/videos_multi/latest/isee_japan_close_l1_error.mp4",
+    "isee_japan_close_horizontal": "data/videos_multi/latest/isee_japan_close_horizontal_error.mp4",
+    "isee_japan_close_vertical": "data/videos_multi/latest/isee_japan_close_vertical_error.mp4",
+    "noaa_thailand_l1": "data/videos_multi/latest/noaa_thailand_l1_error.mp4",
+    "noaa_thailand_horizontal": "data/videos_multi/latest/noaa_thailand_horizontal_error.mp4",
+    "noaa_thailand_vertical": "data/videos_multi/latest/noaa_thailand_vertical_error.mp4",
+    "noaa_taiwan_okinawa_l1": "data/videos_multi/latest/noaa_taiwan_okinawa_l1_error.mp4",
+    "noaa_taiwan_okinawa_horizontal": "data/videos_multi/latest/noaa_taiwan_okinawa_horizontal_error.mp4",
+    "noaa_taiwan_okinawa_vertical": "data/videos_multi/latest/noaa_taiwan_okinawa_vertical_error.mp4",
+    "noaa_philippines_l1": "data/videos_multi/latest/noaa_philippines_l1_error.mp4",
+    "noaa_philippines_vertical": "data/videos_multi/latest/noaa_philippines_vertical_error.mp4"
   },
   "current_run": [
     {
@@ -154,9 +223,12 @@
       "movie": "l1",
       "metric": "GNSS L1 ionospheric error",
       "map_mode": "gps",
-      "file": "data/videos_multi/archive/2026-12-09/1907/noaa_east_asia_l1_error.mp4",
+      "file": "data/videos_multi/archive/2026-12-10/0721/noaa_east_asia_l1_error.mp4",
       "latest": "data/videos_multi/latest/noaa_east_asia_l1_error.mp4",
       "frames": 241,
+      "contour_interval_m": 2,
+      "contour_frames_with_lines": 241,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 240,
       "heatmap_alpha": 0.4,
@@ -174,8 +246,9 @@
         "#ff0000"
       ],
       "gps_only_for_vertical_error": false,
+      "gps_only_for_dop_error": false,
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 3451692
+      "bytes": 3508772
     },
     {
       "source": "noaa",
@@ -202,9 +275,12 @@
       "movie": "vertical",
       "metric": "GPS VDOP × L1 vertical error",
       "map_mode": "vdoptec",
-      "file": "data/videos_multi/archive/2026-12-09/1907/noaa_east_asia_vertical_error.mp4",
+      "file": "data/videos_multi/archive/2026-12-10/0721/noaa_east_asia_vertical_error.mp4",
       "latest": "data/videos_multi/latest/noaa_east_asia_vertical_error.mp4",
       "frames": 361,
+      "contour_interval_m": 2,
+      "contour_frames_with_lines": 361,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 720,
       "heatmap_alpha": 0.4,
@@ -222,37 +298,40 @@
         "#ff0000"
       ],
       "gps_only_for_vertical_error": true,
+      "gps_only_for_dop_error": true,
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 13124235
+      "bytes": 13553057
     },
     {
       "source": "noaa",
-      "view": "philippines",
-      "view_label": "Philippines / South China Sea",
+      "view": "thailand",
+      "view_label": "Thailand / Mainland Southeast Asia",
       "camera": {
         "type": "fitBounds",
         "bounds": [
           [
-            -9,
+            5.3,
             96
           ],
           [
-            31,
-            139
+            21,
+            106.5
           ]
         ],
         "padding": [
-          10,
-          10
-        ],
-        "zoomDelta": 1
+          18,
+          18
+        ]
       },
       "movie": "l1",
       "metric": "GNSS L1 ionospheric error",
       "map_mode": "gps",
-      "file": "data/videos_multi/archive/2026-12-09/1907/noaa_philippines_l1_error.mp4",
-      "latest": "data/videos_multi/latest/noaa_philippines_l1_error.mp4",
+      "file": "data/videos_multi/archive/2026-12-10/0721/noaa_thailand_l1_error.mp4",
+      "latest": "data/videos_multi/latest/noaa_thailand_l1_error.mp4",
       "frames": 241,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 241,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 240,
       "heatmap_alpha": 0.4,
@@ -270,8 +349,316 @@
         "#ff0000"
       ],
       "gps_only_for_vertical_error": false,
+      "gps_only_for_dop_error": false,
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 2929282
+      "bytes": 2752737
+    },
+    {
+      "source": "noaa",
+      "view": "thailand",
+      "view_label": "Thailand / Mainland Southeast Asia",
+      "camera": {
+        "type": "fitBounds",
+        "bounds": [
+          [
+            5.3,
+            96
+          ],
+          [
+            21,
+            106.5
+          ]
+        ],
+        "padding": [
+          18,
+          18
+        ]
+      },
+      "movie": "horizontal",
+      "metric": "GPS HDOP × L1 horizontal error",
+      "map_mode": "hdoptec",
+      "file": "data/videos_multi/archive/2026-12-10/0721/noaa_thailand_horizontal_error.mp4",
+      "latest": "data/videos_multi/latest/noaa_thailand_horizontal_error.mp4",
+      "frames": 361,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 361,
+      "contour_capped_frames": 0,
+      "slider_min": 0,
+      "slider_max": 720,
+      "heatmap_alpha": 0.4,
+      "palette": "classic",
+      "thresholds_m": [
+        5,
+        10,
+        20,
+        30
+      ],
+      "colors": [
+        "#0066ff",
+        "#00e5e5",
+        "#ff9f0a",
+        "#ff0000"
+      ],
+      "gps_only_for_vertical_error": false,
+      "gps_only_for_dop_error": true,
+      "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
+      "bytes": 5061734
+    },
+    {
+      "source": "noaa",
+      "view": "thailand",
+      "view_label": "Thailand / Mainland Southeast Asia",
+      "camera": {
+        "type": "fitBounds",
+        "bounds": [
+          [
+            5.3,
+            96
+          ],
+          [
+            21,
+            106.5
+          ]
+        ],
+        "padding": [
+          18,
+          18
+        ]
+      },
+      "movie": "vertical",
+      "metric": "GPS VDOP × L1 vertical error",
+      "map_mode": "vdoptec",
+      "file": "data/videos_multi/archive/2026-12-10/0721/noaa_thailand_vertical_error.mp4",
+      "latest": "data/videos_multi/latest/noaa_thailand_vertical_error.mp4",
+      "frames": 361,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 361,
+      "contour_capped_frames": 0,
+      "slider_min": 0,
+      "slider_max": 720,
+      "heatmap_alpha": 0.4,
+      "palette": "classic",
+      "thresholds_m": [
+        5,
+        10,
+        20,
+        30
+      ],
+      "colors": [
+        "#0066ff",
+        "#00e5e5",
+        "#ff9f0a",
+        "#ff0000"
+      ],
+      "gps_only_for_vertical_error": true,
+      "gps_only_for_dop_error": true,
+      "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
+      "bytes": 9646957
+    },
+    {
+      "source": "noaa",
+      "view": "taiwan_okinawa",
+      "view_label": "Taiwan / Okinawa",
+      "camera": {
+        "type": "fitBounds",
+        "bounds": [
+          [
+            21,
+            118.5
+          ],
+          [
+            28.8,
+            129.8
+          ]
+        ],
+        "padding": [
+          18,
+          18
+        ]
+      },
+      "movie": "l1",
+      "metric": "GNSS L1 ionospheric error",
+      "map_mode": "gps",
+      "file": "data/videos_multi/archive/2026-12-10/0721/noaa_taiwan_okinawa_l1_error.mp4",
+      "latest": "data/videos_multi/latest/noaa_taiwan_okinawa_l1_error.mp4",
+      "frames": 241,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 241,
+      "contour_capped_frames": 0,
+      "slider_min": 0,
+      "slider_max": 240,
+      "heatmap_alpha": 0.4,
+      "palette": "classic",
+      "thresholds_m": [
+        5,
+        10,
+        20,
+        30
+      ],
+      "colors": [
+        "#0066ff",
+        "#00e5e5",
+        "#ff9f0a",
+        "#ff0000"
+      ],
+      "gps_only_for_vertical_error": false,
+      "gps_only_for_dop_error": false,
+      "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
+      "bytes": 3014485
+    },
+    {
+      "source": "noaa",
+      "view": "taiwan_okinawa",
+      "view_label": "Taiwan / Okinawa",
+      "camera": {
+        "type": "fitBounds",
+        "bounds": [
+          [
+            21,
+            118.5
+          ],
+          [
+            28.8,
+            129.8
+          ]
+        ],
+        "padding": [
+          18,
+          18
+        ]
+      },
+      "movie": "horizontal",
+      "metric": "GPS HDOP × L1 horizontal error",
+      "map_mode": "hdoptec",
+      "file": "data/videos_multi/archive/2026-12-10/0721/noaa_taiwan_okinawa_horizontal_error.mp4",
+      "latest": "data/videos_multi/latest/noaa_taiwan_okinawa_horizontal_error.mp4",
+      "frames": 361,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 361,
+      "contour_capped_frames": 0,
+      "slider_min": 0,
+      "slider_max": 720,
+      "heatmap_alpha": 0.4,
+      "palette": "classic",
+      "thresholds_m": [
+        5,
+        10,
+        20,
+        30
+      ],
+      "colors": [
+        "#0066ff",
+        "#00e5e5",
+        "#ff9f0a",
+        "#ff0000"
+      ],
+      "gps_only_for_vertical_error": false,
+      "gps_only_for_dop_error": true,
+      "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
+      "bytes": 5008169
+    },
+    {
+      "source": "noaa",
+      "view": "taiwan_okinawa",
+      "view_label": "Taiwan / Okinawa",
+      "camera": {
+        "type": "fitBounds",
+        "bounds": [
+          [
+            21,
+            118.5
+          ],
+          [
+            28.8,
+            129.8
+          ]
+        ],
+        "padding": [
+          18,
+          18
+        ]
+      },
+      "movie": "vertical",
+      "metric": "GPS VDOP × L1 vertical error",
+      "map_mode": "vdoptec",
+      "file": "data/videos_multi/archive/2026-12-10/0721/noaa_taiwan_okinawa_vertical_error.mp4",
+      "latest": "data/videos_multi/latest/noaa_taiwan_okinawa_vertical_error.mp4",
+      "frames": 361,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 361,
+      "contour_capped_frames": 0,
+      "slider_min": 0,
+      "slider_max": 720,
+      "heatmap_alpha": 0.4,
+      "palette": "classic",
+      "thresholds_m": [
+        5,
+        10,
+        20,
+        30
+      ],
+      "colors": [
+        "#0066ff",
+        "#00e5e5",
+        "#ff9f0a",
+        "#ff0000"
+      ],
+      "gps_only_for_vertical_error": true,
+      "gps_only_for_dop_error": true,
+      "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
+      "bytes": 9418709
+    },
+    {
+      "source": "noaa",
+      "view": "philippines",
+      "view_label": "Philippines / South China Sea",
+      "camera": {
+        "type": "fitBounds",
+        "bounds": [
+          [
+            -9,
+            96
+          ],
+          [
+            31,
+            139
+          ]
+        ],
+        "padding": [
+          10,
+          10
+        ],
+        "zoomDelta": 1
+      },
+      "movie": "l1",
+      "metric": "GNSS L1 ionospheric error",
+      "map_mode": "gps",
+      "file": "data/videos_multi/archive/2026-12-10/0721/noaa_philippines_l1_error.mp4",
+      "latest": "data/videos_multi/latest/noaa_philippines_l1_error.mp4",
+      "frames": 241,
+      "contour_interval_m": 2,
+      "contour_frames_with_lines": 241,
+      "contour_capped_frames": 0,
+      "slider_min": 0,
+      "slider_max": 240,
+      "heatmap_alpha": 0.4,
+      "palette": "classic",
+      "thresholds_m": [
+        5,
+        10,
+        20,
+        30
+      ],
+      "colors": [
+        "#0066ff",
+        "#00e5e5",
+        "#ff9f0a",
+        "#ff0000"
+      ],
+      "gps_only_for_vertical_error": false,
+      "gps_only_for_dop_error": false,
+      "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
+      "bytes": 3320820
     },
     {
       "source": "noaa",
@@ -298,9 +685,12 @@
       "movie": "vertical",
       "metric": "GPS VDOP × L1 vertical error",
       "map_mode": "vdoptec",
-      "file": "data/videos_multi/archive/2026-12-09/1907/noaa_philippines_vertical_error.mp4",
+      "file": "data/videos_multi/archive/2026-12-10/0721/noaa_philippines_vertical_error.mp4",
       "latest": "data/videos_multi/latest/noaa_philippines_vertical_error.mp4",
       "frames": 361,
+      "contour_interval_m": 2,
+      "contour_frames_with_lines": 361,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 720,
       "heatmap_alpha": 0.4,
@@ -318,8 +708,9 @@
         "#ff0000"
       ],
       "gps_only_for_vertical_error": true,
+      "gps_only_for_dop_error": true,
       "status": "NOAA dynamic BaseTEC forecast complete. The heatmap is recalculated for each 30-minute time step.",
-      "bytes": 10242613
+      "bytes": 10413796
     },
     {
       "source": "isee",
@@ -346,18 +737,21 @@
       "movie": "l1",
       "metric": "GNSS L1 ionospheric error",
       "map_mode": "gps",
-      "file": "data/videos_multi/archive/2026-12-09/1907/isee_japan_close_l1_error.mp4",
+      "file": "data/videos_multi/archive/2026-12-10/0721/isee_japan_close_l1_error.mp4",
       "latest": "data/videos_multi/latest/isee_japan_close_l1_error.mp4",
       "frames": 193,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 193,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 192,
       "heatmap_alpha": 0.4,
       "palette": "classic",
       "thresholds_m": [
+        2,
         5,
         10,
-        20,
-        30
+        20
       ],
       "colors": [
         "#0066ff",
@@ -366,8 +760,61 @@
         "#ff0000"
       ],
       "gps_only_for_vertical_error": false,
+      "gps_only_for_dop_error": false,
       "status": "ISEE Japan time-of-day mean forecast complete. Showing high-resolution VTEC [TECU] for Japan.",
-      "bytes": 793424
+      "bytes": 2085270
+    },
+    {
+      "source": "isee",
+      "view": "japan_close",
+      "view_label": "Japan Close",
+      "camera": {
+        "type": "fitBounds",
+        "bounds": [
+          [
+            20.5,
+            115
+          ],
+          [
+            45.5,
+            148
+          ]
+        ],
+        "padding": [
+          10,
+          10
+        ],
+        "zoomDelta": 1
+      },
+      "movie": "horizontal",
+      "metric": "GPS HDOP × L1 horizontal error",
+      "map_mode": "hdoptec",
+      "file": "data/videos_multi/archive/2026-12-10/0721/isee_japan_close_horizontal_error.mp4",
+      "latest": "data/videos_multi/latest/isee_japan_close_horizontal_error.mp4",
+      "frames": 577,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 561,
+      "contour_capped_frames": 0,
+      "slider_min": 0,
+      "slider_max": 576,
+      "heatmap_alpha": 0.4,
+      "palette": "classic",
+      "thresholds_m": [
+        2,
+        5,
+        10,
+        20
+      ],
+      "colors": [
+        "#0066ff",
+        "#00e5e5",
+        "#ff9f0a",
+        "#ff0000"
+      ],
+      "gps_only_for_vertical_error": false,
+      "gps_only_for_dop_error": true,
+      "status": "ISEE Japan time-of-day mean forecast complete. Showing high-resolution VTEC [TECU] for Japan.",
+      "bytes": 6024957
     },
     {
       "source": "isee",
@@ -394,18 +841,21 @@
       "movie": "vertical",
       "metric": "GPS VDOP × L1 vertical error",
       "map_mode": "vdoptec",
-      "file": "data/videos_multi/archive/2026-12-09/1907/isee_japan_close_vertical_error.mp4",
+      "file": "data/videos_multi/archive/2026-12-10/0721/isee_japan_close_vertical_error.mp4",
       "latest": "data/videos_multi/latest/isee_japan_close_vertical_error.mp4",
       "frames": 577,
+      "contour_interval_m": 1,
+      "contour_frames_with_lines": 577,
+      "contour_capped_frames": 0,
       "slider_min": 0,
       "slider_max": 576,
       "heatmap_alpha": 0.4,
       "palette": "classic",
       "thresholds_m": [
+        2,
         5,
         10,
-        20,
-        30
+        20
       ],
       "colors": [
         "#0066ff",
@@ -414,21 +864,29 @@
         "#ff0000"
       ],
       "gps_only_for_vertical_error": true,
+      "gps_only_for_dop_error": true,
       "status": "ISEE Japan time-of-day mean forecast complete. Showing high-resolution VTEC [TECU] for Japan.",
-      "bytes": 4208989
+      "bytes": 9425471
     }
   ],
   "archive_runs_today": [
     {
-      "day_jst": "2026-12-09",
-      "slot_jst": "1907",
+      "day_jst": "2026-12-10",
+      "slot_jst": "0721",
       "files": [
-        "data/videos/archive/2026-12-09/1907/isee_japan_close_l1_error.mp4",
-        "data/videos/archive/2026-12-09/1907/isee_japan_close_vertical_error.mp4",
-        "data/videos/archive/2026-12-09/1907/noaa_east_asia_l1_error.mp4",
-        "data/videos/archive/2026-12-09/1907/noaa_east_asia_vertical_error.mp4",
-        "data/videos/archive/2026-12-09/1907/noaa_philippines_l1_error.mp4",
-        "data/videos/archive/2026-12-09/1907/noaa_philippines_vertical_error.mp4"
+        "data/videos_multi/archive/2026-12-10/0721/isee_japan_close_horizontal_error.mp4",
+        "data/videos_multi/archive/2026-12-10/0721/isee_japan_close_l1_error.mp4",
+        "data/videos_multi/archive/2026-12-10/0721/isee_japan_close_vertical_error.mp4",
+        "data/videos_multi/archive/2026-12-10/0721/noaa_east_asia_l1_error.mp4",
+        "data/videos_multi/archive/2026-12-10/0721/noaa_east_asia_vertical_error.mp4",
+        "data/videos_multi/archive/2026-12-10/0721/noaa_philippines_l1_error.mp4",
+        "data/videos_multi/archive/2026-12-10/0721/noaa_philippines_vertical_error.mp4",
+        "data/videos_multi/archive/2026-12-10/0721/noaa_taiwan_okinawa_horizontal_error.mp4",
+        "data/videos_multi/archive/2026-12-10/0721/noaa_taiwan_okinawa_l1_error.mp4",
+        "data/videos_multi/archive/2026-12-10/0721/noaa_taiwan_okinawa_vertical_error.mp4",
+        "data/videos_multi/archive/2026-12-10/0721/noaa_thailand_horizontal_error.mp4",
+        "data/videos_multi/archive/2026-12-10/0721/noaa_thailand_l1_error.mp4",
+        "data/videos_multi/archive/2026-12-10/0721/noaa_thailand_vertical_error.mp4"
       ]
     }
   ]
