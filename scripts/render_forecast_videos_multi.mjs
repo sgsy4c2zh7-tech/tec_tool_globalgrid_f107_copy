@@ -76,7 +76,7 @@ const VIDEO_VIEWS = [
       padding: [10, 10],
       zoomDelta: 1,
     },
-    thresholds: [5, 10, 20, 30],
+    thresholds: [2, 5, 10, 20],
   },
 
   // NOAA Thailand / mainland Southeast Asia
@@ -772,11 +772,54 @@ async function renderOneSource(browser, source, archiveDayDir, password) {
             `${String(frameNo).padStart(5, "0")}.png`
           );
 
-          const contourState = await page.evaluate(async ({idx, mode, intervalM, force}) => {
+          const contourState = await page.evaluate(async ({idx, mode, intervalM, force, viewKey, limits, colors}) => {
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             if (typeof window.swiftContourCaptureFrame !== "function") throw new Error("Contour capture API missing");
-            return window.swiftContourCaptureFrame(idx, mode, intervalM, force);
-          }, {idx, mode: movieType.mapMode, intervalM: contourIntervalM, force: frameNo === 0});
+            // SWIFT-JAPAN-CLOSE-SCALE-2-5-10-20
+            let legendChanged = false;
+            const legend = document.querySelector("#tecMap .tec-legend");
+            const existing = legend?.querySelector(".swift-video-japan-scale");
+            if (viewKey === "japan_close" && legend && !existing) {
+              const bar = legend.querySelector("#legendBar");
+              const labels = legend.querySelector(".tec-legend-labels");
+              if (bar && labels) {
+                // Keep the normal legend elements available to the existing UI
+                // redraw hooks. Only the video-specific presentation is changed.
+                bar.dataset.swiftVideoOldDisplay = bar.style.display;
+                labels.dataset.swiftVideoOldDisplay = labels.style.display;
+                bar.style.setProperty("display", "none", "important");
+                labels.style.setProperty("display", "none", "important");
+                const panel = document.createElement("div");
+                panel.className = "swift-video-japan-scale";
+                panel.style.cssText = "position:relative;width:100px;height:184px;margin:3px auto 0;color:#f8fafc;font:700 13px/1.1 system-ui,sans-serif;";
+                const min = limits[0], max = limits[limits.length - 1];
+                const stops = limits.map((n,i) => `${colors[i]} ${(n-min)/(max-min)*100}%`).join(", ");
+                const gradient = document.createElement("div");
+                gradient.style.cssText = "position:absolute;left:7px;top:10px;width:24px;height:160px;border:1px solid #94a3b8;border-radius:4px;";
+                gradient.style.background = `linear-gradient(to top, ${stops})`;
+                panel.appendChild(gradient);
+                limits.forEach((n,i) => {
+                  const tick = document.createElement("div");
+                  tick.style.cssText = `position:absolute;left:32px;top:${10+(max-n)/(max-min)*160}px;transform:translateY(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;`;
+                  const line = document.createElement("span");
+                  line.style.cssText = "width:8px;height:1px;background:#e2e8f0;";
+                  const label = document.createElement("span");
+                  label.textContent = `${i===0?"≤":i===limits.length-1?"≥":""}${n} m`;
+                  tick.append(line,label); panel.appendChild(tick);
+                });
+                legend.appendChild(panel);
+                legendChanged = true;
+              }
+            } else if (viewKey !== "japan_close" && existing) {
+              existing.remove();
+              for (const node of legend.querySelectorAll("[data-swift-video-old-display]")) {
+                node.style.display = node.dataset.swiftVideoOldDisplay;
+                delete node.dataset.swiftVideoOldDisplay;
+              }
+              legendChanged = true;
+            }
+            return window.swiftContourCaptureFrame(idx, mode, intervalM, force || legendChanged);
+          }, {idx, mode: movieType.mapMode, intervalM: contourIntervalM, force: frameNo === 0, viewKey: view.key, limits: view.thresholds, colors: HEATMAP_STYLE.colors});
           if (contourState.segments > 0) contourFrames++;
           if (contourState.truncated) truncatedContourFrames++;
           if (frameNo === 0 || frameNo % 60 === 0) console.log("[contours]", JSON.stringify(contourState));
