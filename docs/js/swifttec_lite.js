@@ -1954,7 +1954,7 @@
   }
 
   // SWIFT-TEC contours: same grid and units as the active heatmap.
-  const swiftContourIntervals = { tec: 5, gps: 2, gdoptec: 2, pdoptec: 2, hdoptec: 2, vdoptec: 2 };
+  const swiftContourIntervals = { tec: 5, gps: 2, gdoptec: 2, pdoptec: 2, hdoptec: 2, vdoptec: 2, gdop: 1, pdop: 1, hdop: 1, vdop: 1, tdop: 1 };
   let swiftContoursEnabled = true;
   // SWIFT-CONTOUR-VIDEO-FIX-V2
   const swiftContourVideo = window.__swiftContourVideoMode === true;
@@ -2077,28 +2077,174 @@
     if (mode !== swiftContourMode) {
       swiftContourMode = mode;
       swiftContourInput.value = swiftContourIntervals[mode] ?? '';
-      div.querySelector('.swift-contour-unit').textContent = mode === 'tec' ? 'TECU' : 'm';
+      div.querySelector('.swift-contour-unit').textContent = mode === 'tec' ? 'TECU' : mode.endsWith('tec') || mode === 'gps' ? 'm' : 'DOP';
     }
     return supported && (swiftContourVideo || swiftContoursEnabled);
   }
-  // Marching squares in geographic coordinates. Missing corners are never filled.
-  // Corner order: bottom-left, bottom-right, top-right, top-left (grid order).
-  function swiftContourCell(values, points, level) {
-    if (!values.every(Number.isFinite)) return [];
-    const hits = [];
-    for (let k=0; k<4; k++) {
-      const next=(k+1)%4, a=values[k], b=values[next];
-      if ((a >= level) === (b >= level)) continue;
-      const f=(level-a)/(b-a);
-      hits.push([points[k][0]+f*(points[next][0]-points[k][0]), points[k][1]+f*(points[next][1]-points[k][1])]);
-    }
-    if (hits.length===2) return [[hits[0],hits[1]]];
-    if (hits.length===4) {
-      const d=(values[0]-level)*(values[2]-level)-(values[1]-level)*(values[3]-level);
-      return d>=0 ? [[hits[0],hits[1]],[hits[2],hits[3]]] : [[hits[0],hits[3]],[hits[1],hits[2]]];
-    }
-    return [];
+  // SWIFT-FILLED-CONTOURS-V1: same triangular interpolation for fills and isolines.
+  // The four existing user-selected colors remain; a fifth band is derived between
+  // the middle colors (yellow for the classic blue/cyan/orange/red video palette).
+  function swiftBandDefinition(s) {
+    const limits = (s?.limits || []).map(Number);
+    const colors = (s?.colors || []).map(String);
+    if (limits.length !== 4 || !limits.every(Number.isFinite) ||
+        limits.some((v,i)=>i>0 && v<=limits[i-1]) || colors.length!==4 ||
+        !colors.every(c=>/^#[\da-f]{6}$/i.test(c))) return null;
+    const a=colors[1].toLowerCase(), b=colors[2].toLowerCase();
+    const classic=(a==='#00e5e5'&&b==='#ff9f0a')||(b==='#00e5e5'&&a==='#ff9f0a');
+    const middle=classic?'#ffdc00':'#'+[1,3,5].map(i=>Math.round((parseInt(a.slice(i,i+2),16)+parseInt(b.slice(i,i+2),16))/2).toString(16).padStart(2,'0')).join('');
+    const bandColors=[colors[0],colors[1],middle,colors[2],colors[3]];
+    const fmt=v=>String(Number(v.toPrecision(12)));
+    const unit=s.unit?` ${s.unit}`:'';
+    const labels=[`< ${fmt(limits[0])}${unit}`,...limits.slice(0,-1).map((v,i)=>`${fmt(v)} – < ${fmt(limits[i+1])}${unit}`),`≥ ${fmt(limits[3])}${unit}`];
+    return {limits,colors:bandColors,labels,unit:s.unit||''};
   }
+  window.swiftFilledBandsV1=swiftBandDefinition;
+  function swiftFilledScale() {
+    const band=swiftBandDefinition(window.swiftFilledScaleInputV1?.());
+    if (!band) throw new Error('Filled contour scale is unavailable or invalid');
+    return band;
+  }
+  function swiftBandIndex(limits,v) {
+    let k=0;while(k<limits.length&&v>=limits[k])k++;return k;
+  }
+  function swiftBandCross(a,b,level) {
+    // Order the endpoints so adjacent triangles produce identical edge crossings.
+    if(a.v>b.v) [a,b]=[b,a];
+    const t=(level-a.v)/(b.v-a.v);
+    return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,v:level};
+  }
+  function swiftBandClipAbove(tri,level) {
+    const poly=[];
+    for(let i=0;i<tri.length;i++) {
+      const a=tri[i],b=tri[(i+1)%tri.length];
+      if(a.v>=level)poly.push(a);
+      if((a.v>=level)!==(b.v>=level))poly.push(swiftBandCross(a,b,level));
+    }
+    return poly;
+  }
+  function swiftBandTriangleLine(tri,level) {
+    const hits=[];
+    for(let i=0;i<3;i++) {
+      const a=tri[i],b=tri[(i+1)%3];
+      if((a.v>=level)!==(b.v>=level))hits.push(swiftBandCross(a,b,level));
+    }
+    if(hits.length!==2 || (hits[0].x===hits[1].x&&hits[0].y===hits[1].y))return null;
+    return hits;
+  }
+  function swiftBandAddPolygon(path,poly) {
+    if(poly.length<3)return;
+    path.moveTo(poly[0].x,poly[0].y);
+    for(let i=1;i<poly.length;i++)path.lineTo(poly[i].x,poly[i].y);
+    path.closePath();
+  }
+  let swiftBandCanvas=null;
+  function swiftBandPaint(paths,colors,w,h) {
+    if(!swiftBandCanvas)swiftBandCanvas=document.createElement('canvas');
+    if(swiftBandCanvas.width!==w)swiftBandCanvas.width=w;
+    if(swiftBandCanvas.height!==h)swiftBandCanvas.height=h;
+    const ctx=swiftBandCanvas.getContext('2d');
+    ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);
+    // Paint cumulative superlevel regions opaquely; apply the user opacity once.
+    // This avoids multiplying opacity when adjacent or nested bands overlap.
+    for(let i=0;i<paths.length;i++){ctx.fillStyle=colors[i];ctx.fill(paths[i]);}
+    tecCtx.save();
+    try{tecCtx.globalAlpha=tecAlpha;tecCtx.drawImage(swiftBandCanvas,0,0);}finally{tecCtx.restore();}
+  }
+  function swiftFilledLegendV1() {
+    const legend=map?.getContainer()?.querySelector('.tec-legend');
+    if(!legend)return;
+    const band=swiftFilledScale(),mode=swiftContourGetMode();
+    const signature=JSON.stringify([mode,band.limits,band.colors,band.unit]);
+    let panel=legend.querySelector('.swift-filled-band-legend');
+    // Old gradient painters can still access their original nodes, but are hidden.
+    for(const el of legend.querySelectorAll('#legendBar,.tec-legend-labels,.swift-video-japan-scale'))el.style.setProperty('display','none','important');
+    if(panel?.dataset.signature===signature)return;
+    if(!panel){panel=document.createElement('div');panel.className='swift-filled-band-legend';legend.appendChild(panel);}
+    panel.dataset.signature=signature;
+    panel.style.cssText='display:grid;gap:4px;margin:4px 0 1px;font:600 12px/1.25 system-ui,sans-serif;color:#f8fafc;';
+    panel.replaceChildren();
+    // Largest numerical band first, consistent with the previous vertical legend.
+    for(let i=4;i>=0;i--){
+      const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:6px;white-space:nowrap;';
+      const swatch=document.createElement('span');swatch.style.cssText='display:inline-block;width:19px;height:13px;border:1px solid #94a3b8;border-radius:2px;flex:none;';swatch.style.background=band.colors[i];
+      const txt=document.createElement('span');txt.textContent=band.labels[i];row.append(swatch,txt);panel.appendChild(row);
+    }
+  }
+  window.swiftRenderFilledLegendV1=swiftFilledLegendV1;
+  function swiftFilledField(frame,cfg,mode,w,h,band,showLines,step) {
+    const paths=Array.from({length:5},()=>new Path2D()),lines=new Map();
+    const lat=gGrid.latArr,lon=gGrid.lonArr;
+    const metric=metricForMode(mode);
+    // One DOP cache lookup per frame rather than rebuilding the satellite key for each grid vertex.
+    const dopFrame=metric?getDopAllFrame(currentStepIndex):null;
+    const dopValues=metric?dopFrame?.[metric]:null;
+    const isDopOnly=metric&&!mode.endsWith('tec');
+    const discrete=mode==='satcount';
+    const value=(i,j)=>{
+      if(isDopOnly){const d=dopValues?.[i]?.[j];return Number.isFinite(d)?d:NaN;}
+      const r=frame?.[i]?.[j];if(r==null||!Number.isFinite(Number(r)))return NaN;
+      const raw=Number(r);
+      if(mode==='gps')return raw*cfg.kL1;
+      if(metric){const d=dopValues?.[i]?.[j];return Number.isFinite(d)?d*raw*cfg.kL1:NaN;}
+      return raw;
+    };
+    if(lat.length<2||lon.length<2)return {lines,truncated:false,validCells:0};
+    // Leaflet EPSG:3857 has separable X(longitude), Y(latitude). Project each axis once.
+    const xs=Array.from(lon,x=>map.latLngToContainerPoint([lat[0],x]).x);
+    const ys=Array.from(lat,y=>map.latLngToContainerPoint([y,lon[0]]).y);
+    const rows=[],cols=[];
+    for(let i=0;i<ys.length-1;i++)if(Math.max(ys[i],ys[i+1])>=0&&Math.min(ys[i],ys[i+1])<=h&&ys[i]!==ys[i+1])rows.push(i);
+    for(let j=0;j<xs.length-1;j++)if(Math.max(xs[j],xs[j+1])>=0&&Math.min(xs[j],xs[j+1])<=w&&xs[j]!==xs[j+1])cols.push(j);
+    const vals=new Map();
+    function vertex(i,j){const key=i*lon.length+j;if(!vals.has(key))vals.set(key,{x:xs[j],y:ys[i],v:value(i,j)});return vals.get(key);}
+    const triangles=[];let min=Infinity,max=-Infinity,validCells=0;
+    for(const i of rows)for(const j of cols){
+      const a=vertex(i,j),b=vertex(i,j+1),c=vertex(i+1,j+1),d=vertex(i+1,j);
+      if(discrete){
+        // Satellite counts are categorical integers. No interpolation into fractional counts.
+        if(!Number.isFinite(a.v))continue;
+        const k=swiftBandIndex(band.limits,a.v),x=Math.min(a.x,c.x),y=Math.min(a.y,c.y),rw=Math.abs(c.x-a.x),rh=Math.abs(c.y-a.y);
+        for(let n=0;n<=k;n++)paths[n].rect(x,y,rw,rh);
+        validCells++;continue;
+      }
+      // Missing data is never extrapolated. Keep each fully observed triangle only.
+      const ts=[[a,b,c],[a,c,d]];let valid=false;
+      for(const tri of ts){
+        if(!tri.every(p=>Number.isFinite(p.v)))continue;
+        valid=true;swiftBandAddPolygon(paths[0],tri);
+        const low=Math.min(...tri.map(p=>p.v)),high=Math.max(...tri.map(p=>p.v));
+        min=Math.min(min,low);max=Math.max(max,high);
+        for(let k=0;k<4;k++){
+          const level=band.limits[k];if(level>high)break;
+          swiftBandAddPolygon(paths[k+1],level<=low?tri:swiftBandClipAbove(tri,level));
+        }
+        if(showLines&&high>low)triangles.push({tri,low,high});
+      }
+      if(valid)validCells++;
+    }
+    swiftBandPaint(paths,band.colors,w,h);
+    if(!showLines||!triangles.length)return {lines,truncated:false,validCells};
+    const first=Math.max(1,Math.ceil(min/step)),naturalLast=Math.floor(max/step);
+    const last=Math.min(naturalLast,first+199),truncated=last<naturalLast;
+    // A color boundary is always included even if it does not coincide with the
+    // user interval or lies outside the regular 200-level performance guard.
+    const regular=[];
+    for(let n=0;n<200&&first+n<=last;n++)regular.push(Number(((first+n)*step).toPrecision(12)));
+    const levels=Array.from(new Set([...regular,...band.limits])).sort((a,b)=>a-b);
+    for(const {tri,low,high} of triangles){
+      // Binary search first crossing. Do not iterate all 200 levels for every triangle.
+      let lo=0,hi=levels.length;while(lo<hi){const m=(lo+hi)>>1;if(levels[m]<=low)lo=m+1;else hi=m;}
+      for(let k=lo;k<levels.length&&levels[k]<=high;k++){
+        const level=levels[k],hit=swiftBandTriangleLine(tri,level);if(!hit)continue;
+        const seg=swiftContourClip(hit[0],hit[1],w,h);
+        if(!seg||Math.hypot(seg[1].x-seg[0].x,seg[1].y-seg[0].y)<0.1)continue;
+        if(!lines.has(level))lines.set(level,[]);lines.get(level).push(seg);
+      }
+    }
+    return {lines,truncated,validCells};
+  }
+
   // Liang-Barsky clipping: labels can be placed on visible segments even at high zoom.
   function swiftContourClip(a,b,w,h,margin=0) {
     const dx=b.x-a.x, dy=b.y-a.y;
@@ -2113,50 +2259,20 @@
   }
   function drawSwiftContours(frame,cfg) {
     swiftContourReport('not-ready');
-    if (!swiftContourSetup()) { if(swiftContourStatus) swiftContourStatus.textContent=''; return swiftContourReport('disabled'); }
-    const mode=swiftContourGetMode(), step=swiftContourVideo?(mode==='tec'?5:swiftContourVideoIntervalM):swiftContourIntervals[mode], unit=mode==='tec'?'TECU':'m';
+    const showLines=swiftContourSetup();
+    const mode=swiftContourGetMode();
+    const isDop=['gdop','pdop','hdop','vdop','tdop'].includes(mode);
+    const step=swiftContourVideo?(isDop?1:mode==='tec'?5:swiftContourVideoIntervalM):(swiftContourIntervals[mode]??1);
+    const unit=mode==='tec'?'TECU':isDop?'':mode==='satcount'?'satellites':'m';
     const w=tecCanvas.width,h=tecCanvas.height;
-    if(w<1||h<1) return;
-    const lat=gGrid.latArr,lon=gGrid.lonArr;
-    const vals=Array.from({length:gGrid.nLat},(_,i)=>Array.from({length:gGrid.nLon},(_,j)=>{
-      const raw=frame?.[i]?.[j];
-      if(raw==null || !Number.isFinite(Number(raw))) return NaN;
-      const v=modeValue(Number(raw),i,j,cfg);
-      return Number.isFinite(v)?v:NaN;
-    }));
-    // Restrict work to visible grid cells; never infer values outside the data domain.
-    const visible=map.getBounds();
-    const cells=[]; let min=Infinity,max=-Infinity;
-    for(let i=0;i<lat.length-1;i++) {
-      if(Math.max(lat[i],lat[i+1])<visible.getSouth() || Math.min(lat[i],lat[i+1])>visible.getNorth()) continue;
-      for(let j=0;j<lon.length-1;j++) {
-        if(Math.max(lon[j],lon[j+1])<visible.getWest() || Math.min(lon[j],lon[j+1])>visible.getEast()) continue;
-        const v=[vals[i][j],vals[i][j+1],vals[i+1][j+1],vals[i+1][j]];
-        if(!v.every(Number.isFinite)) continue;
-        const low=Math.min(...v),high=Math.max(...v);
-        if(low===high) continue;
-        min=Math.min(min,low);max=Math.max(max,high);
-        cells.push({v,low,high,p:[[lat[i],lon[j]],[lat[i],lon[j+1]],[lat[i+1],lon[j+1]],[lat[i+1],lon[j]]]});
-      }
-    }
-    if(!cells.length) {swiftContourStatus.textContent='No visible contour';return swiftContourReport('no-valid-varying-cells',{step,unit});}
-    const first=Math.max(1,Math.ceil(min/step)), naturalLast=Math.floor(max/step);
-    // Preserve exact intervals, but avoid an extreme outlier disabling the entire frame.
-    const last=Math.min(naturalLast,first+199), truncated=last<naturalLast;
-    const lines=new Map();
-    for(const cell of cells) {
-      const start=Math.max(first,Math.ceil(cell.low/step)),end=Math.min(last,Math.floor(cell.high/step));
-      for(let k=start;k<=end;k++) {
-        for(const [a,b] of swiftContourCell(cell.v,cell.p,k*step)) {
-          const segment=swiftContourClip(map.latLngToContainerPoint(a),map.latLngToContainerPoint(b),w,h);
-          if(!segment || Math.hypot(segment[1].x-segment[0].x,segment[1].y-segment[0].y)<0.1) continue;
-          if(!lines.has(k)) lines.set(k,[]);
-          lines.get(k).push(segment);
-        }
-      }
-    }
+    if(w<1||h<1)return;
+    const band=swiftFilledScale();
+    swiftFilledLegendV1();
+    const {lines,truncated,validCells}=swiftFilledField(frame,cfg,mode,w,h,band,showLines,step);
     const segmentsCount=Array.from(lines.values()).reduce((n,ss)=>n+ss.length,0);
-    swiftContourStatus.textContent=(lines.size ? `${step} ${unit} interval` : 'No visible contour')+(truncated?` / above ${Number((last*step).toPrecision(8))} omitted`: '');
+    if(swiftContourStatus)swiftContourStatus.textContent=!showLines?'':
+      (lines.size?`${step}${unit?' '+unit:''} interval + color boundaries`:'No visible contour')+(truncated?' / regular levels capped':'');
+    if(!showLines)return swiftContourReport('disabled',{step,unit,validCells});
     let labelCount=0;
     const ctx=tecCtx;
     ctx.save();
@@ -2173,10 +2289,12 @@
       // Subsequent passes repeat labels on long lines, respecting screen-space collisions.
       const candidates=[];
       for(const [k,segments] of lines) {
-        const value=Number((k*step).toPrecision(12));
-        const text=`${value} ${unit}`, tw=ctx.measureText(text).width+10;
+        const value=Number(k.toPrecision(12));
+        const text=unit?`${value} ${unit}`:String(value), tw=ctx.measureText(text).width+10;
         const pts=[];
-        for(const [a,b] of segments) {
+        const stride=Math.max(1,Math.ceil(segments.length/1600));
+        for(let si=0;si<segments.length;si+=stride) {
+          const [a,b]=segments[si];
           const clip=swiftContourClip(a,b,w,h,Math.max(13,tw/2+4));
           if(!clip) continue;
           const [p,q]=clip, length=Math.hypot(q.x-p.x,q.y-p.y);
@@ -2198,7 +2316,7 @@
         }
       }
     } finally {ctx.restore();}
-    return swiftContourReport(segmentsCount?'drawn':'no-crossings',{step,unit,levels:lines.size,segments:segmentsCount,labels:labelCount,truncated});
+    return swiftContourReport(segmentsCount?'drawn':'no-crossings',{step,unit,levels:lines.size,segments:segmentsCount,labels:labelCount,truncated,validCells,filledBands:true});
   }
 
   function installOverrides() {
@@ -2224,36 +2342,8 @@
       if (!frame) return;
 
       const cfg = getConfigFromUI();
-      const scale = scaleForMode();
-      tecCtx.imageSmoothingEnabled = false;
-      tecCtx.globalAlpha = tecAlpha;
-
-      // v4.5 classic renderer: 旧v3と同じく、格子値をそのまま矩形で塗る。
-      // フーリエ平滑化・画面ピクセル補間・自動再スケールはしない。
-      for (let i = 0; i < gGrid.nLat - 1; i++) {
-        for (let j = 0; j < gGrid.nLon - 1; j++) {
-          const lat0 = gGrid.latArr[i];
-          const lon0 = gGrid.lonArr[j];
-          const lat1 = gGrid.latArr[i + 1];
-          const lon1 = gGrid.lonArr[j + 1];
-
-          const p0 = map.latLngToContainerPoint([lat0, lon0]);
-          const p1 = map.latLngToContainerPoint([lat1, lon1]);
-          const x = Math.min(p0.x, p1.x);
-          const y = Math.min(p0.y, p1.y);
-          const rw = Math.abs(p1.x - p0.x);
-          const rh = Math.abs(p1.y - p0.y);
-
-          const tec = Number(frame?.[i]?.[j]);
-          const val = modeValue(isFinite(tec) ? tec : NaN, i, j, cfg);
-          if (!isFinite(val)) continue;
-
-          tecCtx.fillStyle = valueToColor(val, scale);
-          tecCtx.fillRect(x, y, rw + 1, rh + 1);
-        }
-      }
-
-      tecCtx.globalAlpha = 1.0;
+      // Filled bands and contour lines share a single visible scalar field.
+      tecCtx.globalAlpha = 1;
       drawSwiftContours(frame, cfg);
     };
 
@@ -2291,6 +2381,7 @@
         return div;
       };
       tecLegendControl.addTo(map);
+      swiftFilledLegendV1();
     };
 
     if (typeof sampleAtLatLon === "function" && !originalSampleAtLatLon) originalSampleAtLatLon = sampleAtLatLon;
@@ -8414,8 +8505,8 @@
     return {
       label: def.label,
       unit: def.unit,
-      limits: limits.length === 4 ? limits : def.limits.slice(),
-      colors: colors.length === 4 ? colors : def.colors.slice(),
+      limits: limits.length === 4 && limits.every((v,i)=>!i||v>limits[i-1]) ? limits : def.limits.slice(),
+      colors: colors.length === 4 && colors.every(c=>/^#[0-9a-f]{6}$/i.test(c)) ? colors : def.colors.slice(),
     };
   }
 
@@ -8497,20 +8588,9 @@
     window.updateLegend = updateLegend;
   }
 
+  window.swiftFilledScaleInputV1 = () => scaleForGroupV74(modeGroupV74());
   function repaintLegendV74() {
-    const canvas = q74("legendBar");
-    if (!canvas) return;
-    const s = scaleForGroupV74(modeGroupV74());
-    const ctx = canvas.getContext("2d");
-    const minV = Number(s.limits[0]);
-    const maxV = Number(s.limits[s.limits.length - 1]);
-    for (let y = 0; y < canvas.height; y++) {
-      const v = maxV - (maxV - minV) * (y / Math.max(1, canvas.height - 1));
-      ctx.fillStyle = unifiedValueToColorV74(v);
-      ctx.fillRect(0, y, canvas.width, 1);
-    }
-    const labels = document.querySelector(".tec-legend-labels");
-    if (labels) labels.innerHTML = `<span>${s.limits[0]}</span><span>${s.limits[s.limits.length - 1]}</span>`;
+    window.swiftRenderFilledLegendV1?.();
   }
 
   function refreshHeatmapV74() {
@@ -8650,23 +8730,20 @@
   }
 
   function updateUnifiedPreviewV74() {
-    const box = q74("swiftUnifiedPreviewV74");
-    if (!box) return;
-    const group = q74("swiftUnifiedGroupV74")?.value || modeGroupV74();
-    const unit = DEFAULT_SCALES_V74[group]?.unit || "";
-    box.innerHTML = "";
-    for (let i = 0; i < 4; i++) {
-      const lim = q74(`swiftUnifiedLimit${i + 1}V74`)?.value || "--";
-      const col = q74(`swiftUnifiedColor${i + 1}V74`)?.value || "#ffffff";
-      const div = document.createElement("div");
-      div.className = "swift-v74-scale-cell";
-      div.innerHTML = `
-        <div class="swift-v74-cell-label">Color ${i + 1}</div>
-        <div style="height:16px;border-radius:8px;background:${col};border:1px solid #20395d;"></div>
-        <div class="swift-v74-sub" style="text-align:center;margin-top:5px;">${lim} ${unit}</div>
-      `;
-      box.appendChild(div);
-    }
+    const box=q74("swiftUnifiedPreviewV74");if(!box)return;
+    const group=q74("swiftUnifiedGroupV74")?.value||modeGroupV74();
+    const limits=[1,2,3,4].map(i=>Number(q74(`swiftUnifiedLimit${i}V74`)?.value));
+    const colors=[1,2,3,4].map(i=>String(q74(`swiftUnifiedColor${i}V74`)?.value||""));
+    const band=window.swiftFilledBandsV1?.({limits,colors,unit:DEFAULT_SCALES_V74[group]?.unit||""});
+    box.replaceChildren();
+    box.style.gridTemplateColumns="repeat(auto-fit,minmax(70px,1fr))";
+    if(!band){box.textContent="Enter four ascending boundaries.";return;}
+    band.colors.forEach((color,i)=>{
+      const cell=document.createElement("div");cell.className="swift-v74-scale-cell";
+      const swatch=document.createElement("div");swatch.style.cssText="height:16px;border-radius:4px;border:1px solid #20395d";swatch.style.background=color;
+      const text=document.createElement("div");text.className="swift-v74-sub";text.style.textAlign="center";text.textContent=band.labels[i];
+      cell.append(swatch,text);box.appendChild(cell);
+    });
   }
 
   function applyUnifiedScaleV74() {
@@ -8709,7 +8786,7 @@
     panel.innerHTML = `
       <div class="swift-v74-title">Heatmap Colors & Thresholds</div>
       <div class="swift-v74-sub">
-        Edit colors and values together. These four control points define the heatmap and legend.
+        Four ascending boundaries create five filled bands. The middle band color is derived from colors 2 and 3. The preview and map legend show the actual ranges.
       </div>
       <div class="swift-v74-row">
         <select id="swiftUnifiedGroupV74" class="swift-v74-select">
