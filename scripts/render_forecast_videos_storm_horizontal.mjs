@@ -693,6 +693,8 @@ async function renderOneTarget(browser, target, archiveDayDir, password) {
   });
 
   try {
+    // SWIFT-CONTOUR-VIDEO-FIX-V2
+    await page.addInitScript(() => { window.__swiftContourVideoMode = true; });
     await page.goto(BASE_URL, {
       waitUntil: "domcontentloaded",
       timeout: 120000,
@@ -733,6 +735,7 @@ async function renderOneTarget(browser, target, archiveDayDir, password) {
       );
 
       let frameNo = 0;
+      let contourFrames = 0, truncatedContourFrames = 0;
       for (const idx of indices) {
         await moveSliderAndStamp(page, idx, target, movieType);
 
@@ -741,6 +744,14 @@ async function renderOneTarget(browser, target, archiveDayDir, password) {
           `${String(frameNo).padStart(5, "0")}.png`
         );
 
+        const contourState = await page.evaluate(async ({idx, mode}) => {
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          if (typeof window.swiftContourCaptureFrame !== "function") throw new Error("Contour capture API missing");
+          return window.swiftContourCaptureFrame(idx, mode);
+        }, {idx, mode: movieType.mapMode});
+        if (contourState.segments > 0) contourFrames++;
+        if (contourState.truncated) truncatedContourFrames++;
+        if (frameNo === 0 || frameNo % 60 === 0) console.log("[contours]", JSON.stringify(contourState));
         await page.screenshot({
           path: framePath,
           type: "png",
@@ -751,6 +762,8 @@ async function renderOneTarget(browser, target, archiveDayDir, password) {
       }
 
       const fileName = `${target.filePrefix}_${movieType.suffix}.mp4`;
+      console.log(`[contours summary] ${contourFrames}/${frameNo} frames with lines; ${truncatedContourFrames} capped frames`);
+      if (contourFrames === 0) console.warn("[contours] No crossings in this movie; check data range and logged status");
       const archiveOutput = path.join(archiveDayDir, fileName);
       ffmpegEncode(tmp, archiveOutput);
       fs.rmSync(tmp, { recursive: true, force: true });
