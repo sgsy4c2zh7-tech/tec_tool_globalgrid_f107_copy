@@ -1,10 +1,7 @@
 name: Render ISEE Local Close-up Videos
 
+# Retired from daily generation by regional video V4. Manual execution is preserved.
 on:
-  schedule:
-    # 21:00 UTC = 06:00 JST (next local day)
-    # 03:00 UTC = 12:00 JST
-    - cron: '0 3,21 * * *'
   workflow_dispatch:
 
 permissions:
