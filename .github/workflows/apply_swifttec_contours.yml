@@ -1,0 +1,58 @@
+name: Apply SWIFT-TEC contours
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Integrate contours into the existing renderer
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('docs/js/swifttec_v4_archive_dop.js')
+          source = p.read_text(encoding='utf-8')
+          addon = Path('docs/js/contours.js').read_text(encoding='utf-8')
+          definition = 'function drawSwiftContours(frame,cfg)'
+          call = '      drawSwiftContours(frame, cfg);'
+          if definition in source and call in source:
+              print('Contours already applied.')
+          else:
+              if 'drawSwiftContours' in source:
+                  raise SystemExit('Partial integration detected; no file changed.')
+              if definition not in addon or 'tec: 5, gps: 2, gdoptec: 2, pdoptec: 2, hdoptec: 2, vdoptec: 2' not in addon:
+                  raise SystemExit('Expected 5 TECU / 2 m contour addon not found.')
+              anchor = '  function installOverrides() {'
+              tail = '      tecCtx.globalAlpha = 1.0;\n    };\n\n    if (typeof updateLegend'
+              if source.count(anchor) != 1 or source.count(tail) != 1:
+                  raise SystemExit('Renderer changed; no file changed.')
+              source = source.replace(anchor, addon.rstrip() + '\n\n' + anchor, 1)
+              source = source.replace(tail, '      tecCtx.globalAlpha = 1.0;\n' + call + '\n    };\n\n    if (typeof updateLegend', 1)
+              p.write_text(source, encoding='utf-8')
+              print('Contours integrated.')
+          PY
+          node --check docs/js/swifttec_v4_archive_dop.js
+      - name: Commit only the updated renderer
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/js/swifttec_v4_archive_dop.js
+          if git diff --cached --quiet; then
+            echo 'No changes required.'
+            exit 0
+          fi
+          git commit -m 'Add TEC and positioning error contours'
+          git push origin HEAD:main
