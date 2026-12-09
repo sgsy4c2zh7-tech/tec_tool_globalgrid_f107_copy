@@ -1,0 +1,50 @@
+name: Apply SWIFT-TEC Filled Contours
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: swifttec-filled-contours
+  cancel-in-progress: false
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test contour geometry
+        run: node scripts/test_swifttec_filled_contours.cjs
+      - name: Patch shared renderer and regenerate Lite
+        run: |
+          python scripts/apply_swifttec_filled_contours.py
+          python scripts/build_swifttec_lite.py
+          node --check docs/js/swifttec_v4_archive_dop.js
+          node --check docs/js/swifttec_lite.js
+          grep -q 'SWIFT-FILLED-CONTOURS-V1' docs/js/swifttec_lite.js
+      - name: Commit main and Lite together
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/js/swifttec_v4_archive_dop.js docs/js/contours.js docs/lite.html docs/js/swifttec_lite.js scripts/render_forecast_videos_multi.mjs
+          if git diff --cached --quiet; then echo 'Already applied'; exit 0; fi
+          git commit -m 'Use shared filled contours in main, Lite and forecast videos'
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main
+            python scripts/apply_swifttec_filled_contours.py
+            python scripts/build_swifttec_lite.py
+            git add -- docs/js/swifttec_v4_archive_dop.js docs/js/contours.js docs/lite.html docs/js/swifttec_lite.js scripts/render_forecast_videos_multi.mjs
+            if ! git diff --cached --quiet; then git commit -m 'Refresh filled contours after concurrent update'; fi
+          done
+          echo 'Push failed: rerun on latest main.'
+          exit 1
