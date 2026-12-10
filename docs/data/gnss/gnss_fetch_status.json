@@ -1,35 +1,41 @@
 {
-  "updated_utc": "2026-12-09T15:01:57Z",
+  "updated_utc": "2026-12-10T16:57:58Z",
   "tle": {
     "gps_latest.tle": {
-      "ok": false,
+      "ok": true,
       "url": "https://celestrak.org/NORAD/elements/gp.php?GROUP=gps-ops&FORMAT=tle",
-      "error": "The read operation timed out"
+      "bytes": 5376,
+      "count": 32
     },
     "galileo_latest.tle": {
-      "ok": false,
+      "ok": true,
       "url": "https://celestrak.org/NORAD/elements/gp.php?GROUP=galileo&FORMAT=tle",
-      "error": "The read operation timed out"
+      "bytes": 5376,
+      "count": 32
     },
     "glonass_latest.tle": {
-      "ok": false,
+      "ok": true,
       "url": "https://celestrak.org/NORAD/elements/gp.php?GROUP=glo-ops&FORMAT=tle",
-      "error": "The read operation timed out"
+      "bytes": 4200,
+      "count": 25
     },
     "beidou_latest.tle": {
-      "ok": false,
+      "ok": true,
       "url": "https://celestrak.org/NORAD/elements/gp.php?GROUP=beidou&FORMAT=tle",
-      "error": "The read operation timed out"
+      "bytes": 6216,
+      "count": 37
     },
     "qzss_latest.tle": {
-      "ok": false,
+      "ok": true,
       "url": "https://celestrak.org/NORAD/elements/gp.php?NAME=QZS&FORMAT=tle",
-      "error": "The read operation timed out"
+      "bytes": 1008,
+      "count": 6
     }
   },
   "almanac": {
-    "ok": false,
-    "error": "No Yuma almanac fetched"
+    "ok": true,
+    "url": "https://celestrak.org/GPS/almanac/Yuma/almanac.yuma.txt",
+    "health_count": 32
   },
   "satellite_js": {
     "ok": true,
