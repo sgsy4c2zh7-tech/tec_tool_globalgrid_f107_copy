@@ -1,6 +1,6 @@
 {
   "version": "swifttec-isee-japan-kp-model-rule-ai-region-v1",
-  "updated_utc": "2026-12-27T11:09:39Z",
+  "updated_utc": "2026-12-28T13:02:27Z",
   "data_source": "ISEE Japan High-Res TEC",
   "model_rule": "BaseTEC = PrevObservedTEC - F(KpB); ForecastTEC = BaseTEC + F(KpF)",
   "formula": "F(Kp) = k0 + k1*(Kp-3) + k2*(Kp-3)^2 + k3*(Kp-3)^3",
@@ -1322,10 +1322,10 @@
       },
       "12": {
         "k0": 0.0,
-        "k1": -0.034524,
-        "k2": -0.076337,
-        "k3": 0.007641,
-        "sample_count": 2001,
+        "k1": 0.063842,
+        "k2": -0.183538,
+        "k3": -0.056315,
+        "sample_count": 1983,
         "updated": true
       }
     },
@@ -1910,10 +1910,10 @@
       },
       "12": {
         "k0": 0.0,
-        "k1": 0.413612,
-        "k2": -0.110082,
-        "k3": -0.211655,
-        "sample_count": 12301,
+        "k1": 0.292489,
+        "k2": -0.032921,
+        "k3": -0.159249,
+        "sample_count": 12212,
         "updated": true
       }
     }
