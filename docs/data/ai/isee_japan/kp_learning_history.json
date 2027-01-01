@@ -5253,6 +5253,57 @@
           "corrected_hit_rate": 1.0
         }
       }
+    },
+    {
+      "time_utc": "2027-01-01T12:47:08Z",
+      "sample_count": 13610,
+      "raw_rmse": 1.2577,
+      "corrected_rmse": 1.4383,
+      "raw_bias": 0.0555,
+      "corrected_bias": 0.0192,
+      "raw_hit_rate": 0.9872,
+      "corrected_hit_rate": 0.9887,
+      "threshold_tecu": 5.0,
+      "updated_cells": 725,
+      "training_pairs": 24,
+      "thresholds": {
+        "5": {
+          "sample_count": 13610,
+          "raw_rmse": 1.2577,
+          "corrected_rmse": 1.4383,
+          "raw_bias": 0.0555,
+          "corrected_bias": 0.0192,
+          "raw_hit_rate": 0.9872,
+          "corrected_hit_rate": 0.9887
+        },
+        "10": {
+          "sample_count": 13610,
+          "raw_rmse": 1.2577,
+          "corrected_rmse": 1.4383,
+          "raw_bias": 0.0555,
+          "corrected_bias": 0.0192,
+          "raw_hit_rate": 0.9996,
+          "corrected_hit_rate": 0.9996
+        },
+        "15": {
+          "sample_count": 13610,
+          "raw_rmse": 1.2577,
+          "corrected_rmse": 1.4383,
+          "raw_bias": 0.0555,
+          "corrected_bias": 0.0192,
+          "raw_hit_rate": 1.0,
+          "corrected_hit_rate": 1.0
+        },
+        "20": {
+          "sample_count": 13610,
+          "raw_rmse": 1.2577,
+          "corrected_rmse": 1.4383,
+          "raw_bias": 0.0555,
+          "corrected_bias": 0.0192,
+          "raw_hit_rate": 1.0,
+          "corrected_hit_rate": 1.0
+        }
+      }
     }
   ],
   "model_rule": "BaseTEC = PrevObservedTEC - F(KpB); ForecastTEC = BaseTEC + F(KpF)"
